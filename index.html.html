@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>암베사 매치업 & 룬 노트</title>
+  <style>
+    :root {
+      --bg-main: #070c14;
+      --bg-panel: #0e1624;
+      --bg-card: #131e30;
+      --bg-input: #0a111c;
+      --border: #24344d;
+      --gold: #c89b3c;
+      --gold-light: #f0e6d2;
+      --text-main: #e8eef7;
+      --text-sub: #9fb0c7;
+      --easy: #2ecc71;
+      --slight-easy: #58d68d;
+      --mid: #f1c40f;
+      --slight-hard: #eb984e;
+      --hard: #e74c3c;
+      --extreme: #c0392b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #132238 0%, var(--bg-main) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 17, 28, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--gold-light);
+      letter-spacing: 0.2px;
+    }
+
+    .brand span {
+      font-size: 0.82rem;
+      color: var(--gold);
+      border: 1px solid rgba(200, 155, 60, 0.45);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #c89b3c, #9e7422);
+      color: #090d14;
+      border: none;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    button.active {
+      background: var(--gold);
+      color: #090d14;
+      border-color: var(--gold);
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    input[type="text"], textarea, select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+    }
+
+    .chosung-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chosung-btn {
+      min-width: 38px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .champ-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .champ-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      object-fit: cover;
+      background: #0b1320;
+      flex-shrink: 0;
+    }
+
+    .champ-name {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--gold-light);
+    }
+
+    .champ-sub {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-easy { background: rgba(46, 204, 113, 0.16); color: var(--easy); border: 1px solid rgba(46, 204, 113, 0.45); }
+    .badge-slight-easy { background: rgba(88, 214, 141, 0.16); color: var(--slight-easy); border: 1px solid rgba(88, 214, 141, 0.45); }
+    .badge-mid { background: rgba(241, 196, 15, 0.16); color: var(--mid); border: 1px solid rgba(241, 196, 15, 0.45); }
+    .badge-slight-hard { background: rgba(235, 152, 78, 0.18); color: var(--slight-hard); border: 1px solid rgba(235, 152, 78, 0.48); }
+    .badge-hard { background: rgba(231, 76, 60, 0.16); color: var(--hard); border: 1px solid rgba(231, 76, 60, 0.45); }
+    .badge-extreme { background: rgba(155, 89, 182, 0.22); color: #e056fd; border: 1px solid rgba(224, 86, 253, 0.55); box-shadow: 0 0 8px rgba(224, 86, 253, 0.25); }
+
+    .info-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(36, 52, 77, 0.8);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .info-label {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .memo {
+      white-space: pre-line;
+      color: var(--text-main);
+    }
+
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thumbs img {
+      width: 78px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      border-color: var(--hard);
+      color: #ff7675;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-panel);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-sub);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      color: var(--gold-light);
+      font-size: 1.15rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .paste-zone {
+      border: 1px dashed var(--gold);
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="top-bar">
+        <div class="brand">
+          <h1>암베사 매치업 & 룬 노트</h1>
+          <span id="countBadge">TOP · 39 챔피언</span>
+        </div>
+        <div class="actions">
+          <button class="primary" id="btnAdd">+ 챔피언 추가</button>
+          <button id="btnExport">JSON 백업</button>
+          <button id="btnImport">JSON 불러오기</button>
+          <input type="file" id="importFile" accept="application/json" hidden />
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="챔피언 이름 또는 초성 검색 (예: 다리우스, ㄷㄹㅇㅅ, 착취, 도란검)" />
+          <select id="diffFilter">
+            <option value="ALL">난이도: 전체</option>
+            <option value="쉬움">쉬움</option>
+            <option value="약간 유리">약간 유리</option>
+            <option value="반반">반반</option>
+            <option value="약간 불리">약간 불리</option>
+            <option value="어려움">어려움</option>
+            <option value="극악">극악</option>
+          </select>
+        </div>
+        <div class="chosung-bar" id="chosungBar"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid" id="cardGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h2 id="modalTitle">상대 챔피언 추가</h2>
+      <div class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label>상대 챔피언 이름 *</label>
+            <input type="text" id="fName" placeholder="예: 다리우스" />
+          </div>
+          <div class="field">
+            <label>난이도</label>
+            <select id="fDiff">
+              <option value="쉬움">쉬움</option>
+              <option value="약간 유리">약간 유리</option>
+              <option value="반반" selected>반반</option>
+              <option value="약간 불리">약간 불리</option>
+              <option value="어려움">어려움</option>
+              <option value="극악">극악</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>메인 룬 / 세부 룬</label>
+          <input type="text" id="fMainRune" placeholder="예: 착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>보조 룬</label>
+            <input type="text" id="fSubRune" placeholder="예: 지배 - 돌발 일격, 궁극의 사냥꾼" />
+          </div>
+          <div class="field">
+            <label>스펠 / 시작 아이템</label>
+            <input type="text" id="fSpellStart" placeholder="예: 점멸+텔 / 도란의 검" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>상대법 및 핵심 팁 (파편 포함)</label>
+          <textarea id="fMemo" rows="3" placeholder="능력치 파편, 라인전 구도, 딜교 타이밍 메모"></textarea>
+        </div>
+
+        <div class="field">
+          <label>참고 사진 (최대 3장 · 파일 선택 또는 창 열린 상태에서 Ctrl+V 붙여넣기)</label>
+          <div class="paste-zone" id="pasteZone">
+            <input type="file" id="fImages" accept="image/*" multiple />
+            <div style="margin-top: 6px;">캡처 후 여기서 <strong>Ctrl + V</strong>를 누르면 자동 압축되어 첨부됩니다.</div>
+            <div class="thumbs" id="previewThumbs" style="margin-top: 10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancel">취소</button>
+        <button class="primary" id="btnSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="확대 이미지" />
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ambessa_matchup_guide_v3";
+    const CHOSUNG_LIST = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const HANGUL_CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const INITIAL_MAP = {"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
+
+    const DEFAULT_DATA = [
+      { id: "gangplank", name: "갱플랭크", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 과잉성장", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "gragas", name: "그라가스", difficulty: "쉬움", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "gwen", name: "그웬", difficulty: "약간 유리", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 과잉성장", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "gnar", name: "나르", difficulty: "반반", mainRune: "감전 - 돌발 일격 - 육감 - 궁극의 사냥꾼", subRune: "결의 - 보호막 강타, 재생의 바람", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "nasus", name: "나서스", difficulty: "쉬움", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "능력치 파편 마지막: 체력 +10~180", images: [] },
+      { id: "darius", name: "다리우스", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+점화 / 도란의 검", memo: "", images: [] },
+      { id: "renekton", name: "레넥톤", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 과잉성장", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "rumble", name: "럼블", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "riven", name: "리븐", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "mordekaiser", name: "모데카이저", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 과잉성장", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "drmundo", name: "문도 박사", difficulty: "쉬움", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "능력치 파편: 체력 +10~180", images: [] },
+      { id: "varus", name: "바루스", difficulty: "약간 불리", mainRune: "위상 질주(폭풍전사) - 빛의 망토 - 깨달음 - 주문 작열", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+점화 / 도란의 검", memo: "", images: [] },
+      { id: "vayne", name: "베인", difficulty: "반반", mainRune: "위상 질주(폭풍전사) - 빛의 망토 - 깨달음 - 주문 작열", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+점화 / 도란의 검", memo: "", images: [] },
+      { id: "volibear", name: "볼리베어", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "vladimir", name: "블라디미르", difficulty: "약간 유리", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 과잉성장", subRune: "지배 - 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "poppy", name: "뽀삐", difficulty: "어려움", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "sion", name: "사이온", difficulty: "약간 유리", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "sett", name: "세트", difficulty: "약간 유리", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "shen", name: "쉔", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "aatrox", name: "아트록스", difficulty: "약간 유리", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "yasuo", name: "야스오", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패, 도란의 투구", memo: "", images: [] },
+      { id: "olaf", name: "올라프", difficulty: "반반", mainRune: "위상 질주(폭풍전사) - 빛의 망토 - 깨달음 - 주문 작열", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "yorick", name: "요릭", difficulty: "약간 불리", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "yone", name: "요네", difficulty: "반반", mainRune: "위상 질주(폭풍전사) - 빛의 망토 - 깨달음 - 주문 작열", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "urgot", name: "우르곳", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "warwick", name: "워윅", difficulty: "극악", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 투구", memo: "", images: [] },
+      { id: "irelia", name: "이렐리아", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 투구", memo: "", images: [] },
+      { id: "illaoi", name: "일라오이", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 과잉성장", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "zahen", name: "자헨", difficulty: "쉬움", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "jax", name: "잭스", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 과잉성장", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "jayce", name: "제이스", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "camille", name: "카밀", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "kennen", name: "케넨", difficulty: "약간 불리", mainRune: "감전 - 돌발 일격 - 육감 - 궁극의 사냥꾼", subRune: "결의 - 보호막 강타, 재생의 바람", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "ksante", name: "크산테", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+텔 / 도란의 검", memo: "", images: [] },
+      { id: "kled", name: "클레드", difficulty: "약간 불리", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 과잉성장", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "teemo", name: "티모", difficulty: "어려움", mainRune: "감전 - 돌발 일격 - 육감 - 궁극의 사냥꾼", subRune: "결의 - 보호막 강타, 재생의 바람", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "tryndamere", name: "트린다미어", difficulty: "약간 불리", mainRune: "착취 - 보호막 강타 - 뼈 방패 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패, 도란의 투구", memo: "", images: [] },
+      { id: "pantheon", name: "판테온", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 불굴의 의지", subRune: "영감 - 비스킷 배달, 우주적 통찰력", spellStart: "점멸+텔 / 도란의 방패", memo: "", images: [] },
+      { id: "fiora", name: "피오라", difficulty: "반반", mainRune: "착취 - 보호막 강타 - 재생의 바람 - 과잉성장", subRune: "지배 - 돌발 일격, 궁극의 사냥꾼", spellStart: "점멸+점화 / 도란의 검", memo: "", images: [] }
+    ];
+
+    const CHAMP_KEY_MAP = {
+      "갱플랭크": "Gangplank", "그라가스": "Gragas", "그웬": "Gwen", "나르": "Gnar",
+      "나서스": "Nasus", "다리우스": "Darius", "레넥톤": "Renekton", "럼블": "Rumble",
+      "리븐": "Riven", "모데카이저": "Mordekaiser", "문도": "DrMundo", "문도 박사": "DrMundo",
+      "바루스": "Varus", "베인": "Vayne", "볼리베어": "Volibear",
+      "블라디": "Vladimir", "블라디미르": "Vladimir", "뽀삐": "Poppy",
+      "사일러스": "Sylas", "사이온": "Sion", "세트": "Sett", "쉔": "Shen",
+      "아트": "Aatrox", "아트록스": "Aatrox", "아칼리": "Akali", "야스오": "Yasuo",
+      "오른": "Ornn", "올라프": "Olaf", "요릭": "Yorick", "요네": "Yone",
+      "우르곳": "Urgot", "워윅": "Warwick", "이렐리아": "Irelia", "일라오이": "Illaoi",
+      "잭스": "Jax", "제이스": "Jayce", "초가스": "Chogath",
+      "카밀": "Camille", "케넨": "Kennen", "케일": "Kayle", "크산테": "KSante",
+      "클레드": "Kled", "티모": "Teemo", "트린다미어": "Tryndamere",
+      "판테온": "Pantheon", "피오라": "Fiora"
+    };
+
+    let ddragonVersion = "14.24.1";
+    let matchups = loadData();
+    let selectedChosung = "ALL";
+    let editingId = null;
+    let draftImages = [];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+          return [...DEFAULT_DATA];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_DATA];
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(matchups));
+      } catch (e) {
+        alert("브라우저 저장 용량을 초과했습니다. 첨부 사진을 줄이거나 JSON 백업을 이용해 주세요.");
+      }
+    }
+
+    function normalizeInitial(ch) {
+      return INITIAL_MAP[ch] || ch;
+    }
+
+    function getChosungString(str) {
+      let out = "";
+      for (const char of str) {
+        const code = char.charCodeAt(0) - 0xac00;
+        if (code >= 0 && code <= 11171) {
+          const idx = Math.floor(code / 588);
+          out += normalizeInitial(HANGUL_CHOSUNG[idx]);
+        } else {
+          out += normalizeInitial(char.toLowerCase());
+        }
+      }
+      return out;
+    }
+
+    function getFirstChosung(name) {
+      const trimmed = (name || "").trim();
+      if (!trimmed) return "";
+      const code = trimmed.charCodeAt(0) - 0xac00;
+      if (code >= 0 && code <= 11171) {
+        return normalizeInitial(HANGUL_CHOSUNG[Math.floor(code / 588)]);
+      }
+      return normalizeInitial(trimmed[0]);
+    }
+
+    function getChampionIconUrl(name) {
+      const key = CHAMP_KEY_MAP[(name || "").trim()];
+      if (!key) return "";
+      return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${key}.png`;
+    }
+
+    async function fetchLatestVersion() {
+      try {
+        const res = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+        const list = await res.json();
+        if (Array.isArray(list) && list[0]) {
+          ddragonVersion = list[0];
+          renderCards();
+        }
+      } catch (_) {}
+    }
+
+    function renderChosungBar() {
+      const bar = document.getElementById("chosungBar");
+      bar.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.className = "chosung-btn" + (selectedChosung === "ALL" ? " active" : "");
+      allBtn.textContent = "전체";
+      allBtn.onclick = () => {
+        selectedChosung = "ALL";
+        renderChosungBar();
+        renderCards();
+      };
+      bar.appendChild(allBtn);
+
+      CHOSUNG_LIST.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "chosung-btn" + (selectedChosung === c ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => {
+          selectedChosung = selectedChosung === c ? "ALL" : c;
+          renderChosungBar();
+          renderCards();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function diffBadgeClass(diff) {
+      if (diff === "쉬움") return "badge badge-easy";
+      if (diff === "약간 유리") return "badge badge-slight-easy";
+      if (diff === "약간 불리") return "badge badge-slight-hard";
+      if (diff === "어려움") return "badge badge-hard";
+      if (diff === "극악") return "badge badge-extreme";
+      return "badge badge-mid";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardGrid");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const qCho = getChosungString(q);
+      const diff = document.getElementById("diffFilter").value;
+
+      document.getElementById("countBadge").textContent = `TOP · ${matchups.length} 챔피언`;
+
+      const filtered = matchups.filter((item) => {
+        if (diff !== "ALL" && item.difficulty !== diff) return false;
+        if (selectedChosung !== "ALL" && getFirstChosung(item.name) !== selectedChosung) return false;
+        if (!q) return true;
+
+        const nameLower = (item.name || "").toLowerCase();
+        const nameCho = getChosungString(nameLower);
+        const hay = `${nameLower} ${item.mainRune || ""} ${item.subRune || ""} ${item.spellStart || ""} ${item.memo || ""}`.toLowerCase();
+
+        return nameLower.includes(q) || (qCho && nameCho.includes(qCho)) || hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">조건에 맞는 챔피언 데이터가 없습니다. 상단의 <strong>+ 챔피언 추가</strong> 버튼으로 새 매치업을 등록해 보세요.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const iconUrl = getChampionIconUrl(item.name);
+        const avatarHtml = iconUrl
+          ? `<img class="champ-avatar" src="${iconUrl}" alt="${escapeHtml(item.name)}" onerror="this.style.display='none'" />`
+          : `<div class="champ-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);">${escapeHtml((item.name || "?")[0])}</div>`;
+
+        const thumbsHtml = (item.images || []).length
+          ? `<div class="thumbs">${item.images.map((src, idx) => `<img src="${src}" alt="참고 사진 ${idx + 1}" onclick="openLightbox('${src}')" />`).join("")}</div>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <div class="champ-info">
+                ${avatarHtml}
+                <div>
+                  <h3 class="champ-name">${escapeHtml(item.name)}</h3>
+                  <div class="champ-sub">${escapeHtml(item.spellStart || "스펠/시작템 미입력")}</div>
+                </div>
+              </div>
+              <span class="${diffBadgeClass(item.difficulty)}">${escapeHtml(item.difficulty || "반반")}</span>
+            </div>
+
+            <div class="info-box">
+              <span class="info-label">메인 / 보조 룬</span>
+              <div><strong>메인:</strong> ${escapeHtml(item.mainRune || "-")}</div>
+              <div><strong>보조:</strong> ${escapeHtml(item.subRune || "-")}</div>
+            </div>
+
+            <div class="info-box">
+              <span class="info-label">상대법 & 메모</span>
+              <div class="memo">${escapeHtml(item.memo || "메모 없음 (수정 버튼으로 추가 가능)")}</div>
+            </div>
+
+            ${thumbsHtml}
+
+            <div class="card-actions">
+              <button class="btn-sm" onclick="openEditModal('${item.id}')">수정</button>
+              <button class="btn-sm btn-danger" onclick="deleteItem('${item.id}')">삭제</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderDraftThumbs() {
+      const box = document.getElementById("previewThumbs");
+      box.innerHTML = draftImages.map((src, i) => `
+        <div style="position:relative;">
+          <img src="${src}" alt="미리보기 ${i + 1}" onclick="openLightbox('${src}')" />
+          <button type="button" class="btn-sm" style="position:absolute;top:-6px;right:-6px;padding:1px 6px;border-radius:999px;" onclick="removeDraftImage(${i})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function removeDraftImage(index) {
+      draftImages.splice(index, 1);
+      renderDraftThumbs();
+    }
+
+    function compressImage(fileOrBlob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.75));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+    async function handleFiles(fileList) {
+      for (const file of fileList) {
+        if (!file.type.startsWith("image/")) continue;
+        if (draftImages.length >= 3) {
+          alert("사진은 최대 3장까지 첨부할 수 있습니다.");
+          break;
+        }
+        const compressed = await compressImage(file);
+        draftImages.push(compressed);
+      }
+      renderDraftThumbs();
+    }
+
+    function openAddModal() {
+      editingId = null;
+      draftImages = [];
+      document.getElementById("modalTitle").textContent = "상대 챔피언 추가";
+      document.getElementById("fName").value = "";
+      document.getElementById("fDiff").value = "반반";
+      document.getElementById("fMainRune").value = "";
+      document.getElementById("fSubRune").value = "";
+      document.getElementById("fSpellStart").value = "";
+      document.getElementById("fMemo").value = "";
+      document.getElementById("fImages").value = "";
+      renderDraftThumbs();
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const target = matchups.find((m) => m.id === id);
+      if (!target) return;
+      editingId = id;
+      draftImages = [...(target.images || [])];
+      document.getElementById("modalTitle").textContent = `${target.name} 정보 수정`;
+      document.getElementById("fName").value = target.name || "";
+      document.getElementById("fDiff").value = target.difficulty || "반반";
+      document.getElementById("fMainRune").value = target.mainRune || "";
+      document.getElementById("fSubRune").value = target.subRune || "";
+      document.getElementById("fSpellStart").value = target.spellStart || "";
+      document.getElementById("fMemo").value = target.memo || "";
+      document.getElementById("fImages").value = "";
+      renderDraftThumbs();
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function deleteItem(id) {
+      const target = matchups.find((m) => m.id === id);
+      if (!target) return;
+      if (!confirm(`'${target.name}' 매치업 데이터를 삭제할까요?`)) return;
+      matchups = matchups.filter((m) => m.id !== id);
+      saveData();
+      renderCards();
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    document.getElementById("btnAdd").onclick = openAddModal;
+    document.getElementById("btnCancel").onclick = closeModal;
+    document.getElementById("searchInput").oninput = renderCards;
+    document.getElementById("diffFilter").onchange = renderCards;
+    document.getElementById("fImages").onchange = (e) => handleFiles(e.target.files);
+
+    document.getElementById("editModal").addEventListener("paste", async (e) => {
+      const items = e.clipboardData?.items || [];
+      const blobs = [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) blobs.push(blob);
+        }
+      }
+      if (blobs.length) {
+        e.preventDefault();
+        await handleFiles(blobs);
+      }
+    });
+
+    document.getElementById("btnSave").onclick = () => {
+      const name = document.getElementById("fName").value.trim();
+      if (!name) {
+        alert("상대 챔피언 이름을 입력해 주세요.");
+        return;
+      }
+
+      const payload = {
+        id: editingId || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        difficulty: document.getElementById("fDiff").value,
+        mainRune: document.getElementById("fMainRune").value.trim(),
+        subRune: document.getElementById("fSubRune").value.trim(),
+        spellStart: document.getElementById("fSpellStart").value.trim(),
+        memo: document.getElementById("fMemo").value,
+        images: draftImages
+      };
+
+      if (editingId) {
+        matchups = matchups.map((m) => (m.id === editingId ? payload : m));
+      } else {
+        matchups.unshift(payload);
+      }
+
+      saveData();
+      closeModal();
+      renderCards();
+    };
+
+    document.getElementById("lightbox").onclick = () => {
+      document.getElementById("lightbox").classList.remove("open");
+    };
+
+    document.getElementById("btnExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(matchups, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ambessa_matchups_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("btnImport").onclick = () => {
+      document.getElementById("importFile").click();
+    };
+
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error("형식 오류");
+          matchups = parsed;
+          saveData();
+          renderCards();
+          alert("백업 데이터를 불러왔습니다.");
+        } catch (_) {
+          alert("올바른 JSON 백업 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    renderChosungBar();
+    renderCards();
+    fetchLatestVersion();
+  </script>
+</body>
+</html>
